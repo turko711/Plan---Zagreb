@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<title>Plan do Zagreba</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf0f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1318" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plan Zagreb">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky header with week strip, three day cards per week. Phases are coloured like competition plates. */
+:root{
+  --bg:#edf0f3; --surface:#ffffff; --surface2:#f4f6f8; --fg:#14181d; --muted:#586471; --line:#d6dce2;
+  --accent:#1d4fd7; --accent-fg:#ffffff; --good:#1f8a4c;
+  --ph-Volumen1:#2e9b57; --ph-Volumen2:#c99700; --ph-Rasterecenje:#8793a0; --ph-Snaga1:#2f6fe0;
+  --ph-Snaga2:#d23c3c; --ph-Vrhunac:#7a3fd1; --ph-Taper:#12949a; --ph-Meet:#14181d;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1318; --surface:#171c22; --surface2:#1e252c; --fg:#e9edf1; --muted:#9aa6b3; --line:#2a323b;
+  --accent:#78a0ff; --accent-fg:#0b1020; --good:#4cc47c;
+  --ph-Volumen1:#4cc47c; --ph-Volumen2:#e5b91e; --ph-Rasterecenje:#9aa6b3; --ph-Snaga1:#6c9bff;
+  --ph-Snaga2:#ff6b6b; --ph-Vrhunac:#a77bff; --ph-Taper:#3cc4c9; --ph-Meet:#e9edf1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1318; --surface:#171c22; --surface2:#1e252c; --fg:#e9edf1; --muted:#9aa6b3; --line:#2a323b;
+  --accent:#78a0ff; --accent-fg:#0b1020; --good:#4cc47c;
+  --ph-Volumen1:#4cc47c; --ph-Volumen2:#e5b91e; --ph-Rasterecenje:#9aa6b3; --ph-Snaga1:#6c9bff;
+  --ph-Snaga2:#ff6b6b; --ph-Vrhunac:#a77bff; --ph-Taper:#3cc4c9; --ph-Meet:#e9edf1; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.4;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* top */
+.top{padding-top:20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-family:var(--f-display);font-weight:700;font-size:clamp(32px,6vw,48px);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.top p{margin:6px 0 0;color:var(--muted)}
+.counter{display:flex;gap:20px}
+.counter div{min-width:0}
+.counter b{display:block;font-family:var(--f-display);font-size:34px;line-height:1;font-weight:700}
+.counter span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);margin:14px -16px 0;padding:8px 16px 10px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{background:none;border:0;padding:6px 12px;border-radius:6px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;scroll-behavior:smooth}
+.chip{flex:0 0 auto;width:42px;height:48px;border:1px solid var(--line);background:var(--surface);border-radius:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.chip b{font-family:var(--f-display);font-size:20px;line-height:1;font-weight:600}
+.chip i{display:block;width:20px;height:4px;border-radius:2px;background:var(--c)}
+.chip[aria-current="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip.now::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* week head */
+.whead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin:22px 0 14px}
+.whead h2{font-family:var(--f-display);font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;font-weight:700;text-transform:uppercase}
+.phase{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.phase::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+.wsub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.nav{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--fg)}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.banner{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:14px}
+
+/* days */
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0;overflow:hidden}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.dh{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.dh h3{font-family:var(--f-display);font-size:24px;line-height:1;margin:0;font-weight:700;text-transform:uppercase}
+.dh .date{color:var(--muted);font-variant-numeric:tabular-nums}
+.dh .sp{flex:1}
+.tag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-fg);border-radius:4px;padding:2px 6px}
+.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prog.full{color:var(--good);font-weight:600}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line)}
+.dh + .ex{border-top:0}
+.sets{grid-column:1 / 3;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.set{width:46px;height:46px;border-radius:8px;border:2px solid var(--line);background:var(--surface);cursor:pointer;font-family:var(--f-display);font-size:22px;font-weight:600;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.set:hover{border-color:var(--fg)}
+.set .t{display:none}
+.set[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--bg)}
+.set[aria-pressed="true"] .n{display:none}
+.set[aria-pressed="true"] .t{display:inline}
+.ex .name{font-weight:600;line-height:1.25}
+.ex .q{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.ex .meta{grid-column:1;color:var(--muted);font-size:14px}
+.ex .note{grid-column:1 / 3;font-size:13px;color:var(--muted)}
+.load{text-align:right;line-height:1;white-space:nowrap}
+.load b{font-family:var(--f-display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.load small{font-size:14px;color:var(--muted);margin-left:2px}
+.load .sr{display:block;font-family:var(--f-display);font-size:18px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.ex.main .name{font-size:17px}
+.ex.acc .load .sr{font-size:22px;margin-top:0}
+.ex.acc .name{font-weight:500}
+.ex.done .name,.ex.done .load{opacity:.5}
+.ex.done .name{text-decoration:line-through}
+.ex.rest,.ex.meet{display:block;cursor:default}
+.ex.meet .name{font-family:var(--f-display);font-size:26px;text-transform:uppercase}
+
+/* meet tab */
+.sec{margin-top:22px}
+.sec h2{font-family:var(--f-display);font-size:28px;margin:0 0 10px;text-transform:uppercase;font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.big{font-family:var(--f-display);font-size:22px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.link{background:none;border:0;padding:0;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.ph-dot{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.maxes{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.maxes label{display:flex;flex-direction:column;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);gap:4px}
+.maxes input{width:84px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-variant-numeric:tabular-nums;font-size:16px;color:var(--fg)}
+.small{font-size:14px;color:var(--muted)}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin:4px 0}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Plan do Zagreba</h1>
+      <p>Powerlifting · 7.12.2026. do natjecanja u lipnju 2027. · 3 treninga tjedno</p>
+    </div>
+    <div class="counter" aria-live="polite">
+      <div><b id="cWeek" class="num">–</b><span>Tjedan</span></div>
+      <div><b id="cDays" class="num">–</b><span id="cDaysL">Dana do meeta</span></div>
+    </div>
+  </header>
+
+  <div class="sticky">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabW" aria-selected="true">Dan po dan</button>
+      <button role="tab" id="tabM" aria-selected="false">Natjecanje i faze</button>
+    </div>
+    <div class="strip" id="strip" aria-label="Tjedni programa"></div>
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<script>
+const DATA = {"weeks":[{"n":1,"phase":"Volumen 1","days":[{"d":"Ponedjeljak","date":"2026-12-07","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":5,"p":0.65,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.5,"rpe":"6-7","note":""},{"n":"SSB čučanj (safety bar)","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2026-12-09","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.5,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":5,"p":0.65,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":5,"p":0.61,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2026-12-11","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":6,"p":0.56,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":6,"p":0.56,"rpe":"7-8","note":""},{"n":"Triceps - skull crusher / overhead ekstenzija","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":8,"p":0.5,"rpe":"7","note":"kontrolirano spuštanje, ravna leđa"}]}]},{"n":2,"phase":"Volumen 1","days":[{"d":"Ponedjeljak","date":"2026-12-14","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":5,"p":0.67,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.51,"rpe":"6-7","note":""},{"n":"SSB čučanj (safety bar)","b":null,"s":3,"r":9,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2026-12-16","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.51,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":5,"p":0.67,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":5,"p":0.63,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2026-12-18","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":6,"p":0.58,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":6,"p":0.58,"rpe":"7-8","note":""},{"n":"Triceps - skull crusher / overhead ekstenzija","b":null,"s":3,"r":11,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":8,"p":0.52,"rpe":"7","note":"kontrolirano spuštanje, ravna leđa"}]}]},{"n":3,"phase":"Volumen 1","days":[{"d":"Ponedjeljak","date":"2026-12-21","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":5,"p":0.69,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.52,"rpe":"6-7","note":""},{"n":"SSB čučanj (safety bar)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2026-12-23","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.52,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":5,"p":0.69,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":5,"p":0.65,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2026-12-25","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":6,"p":0.59,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":6,"p":0.59,"rpe":"7-8","note":""},{"n":"Triceps - skull crusher / overhead ekstenzija","b":null,"s":3,"r":12,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":8,"p":0.54,"rpe":"7","note":"kontrolirano spuštanje, ravna leđa"}]}]},{"n":4,"phase":"Volumen 1","days":[{"d":"Ponedjeljak","date":"2026-12-28","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":5,"p":0.7,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.53,"rpe":"6-7","note":""},{"n":"SSB čučanj (safety bar)","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2026-12-30","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.53,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":5,"p":0.7,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":5,"p":0.66,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-01-01","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":6,"p":0.6,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":6,"p":0.6,"rpe":"7-8","note":""},{"n":"Triceps - skull crusher / overhead ekstenzija","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":8,"p":0.56,"rpe":"7","note":"kontrolirano spuštanje, ravna leđa"}]}]},{"n":5,"phase":"Volumen 1","days":[{"d":"Ponedjeljak","date":"2027-01-04","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":5,"p":0.72,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.54,"rpe":"6-7","note":""},{"n":"Hack čučanj","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-01-06","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.54,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":5,"p":0.72,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":5,"p":0.68,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-01-08","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":6,"p":0.61,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":6,"p":0.61,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":6,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Trap bar mrtvo dizanje","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5-5 kg svaki tjedan"}]}]},{"n":6,"phase":"Volumen 1","days":[{"d":"Ponedjeljak","date":"2027-01-11","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":5,"p":0.73,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.55,"rpe":"6-7","note":""},{"n":"Hack čučanj","b":null,"s":3,"r":9,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-01-13","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.55,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":5,"p":0.73,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":5,"p":0.69,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-01-15","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":6,"p":0.62,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":6,"p":0.62,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":7,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Trap bar mrtvo dizanje","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5-5 kg svaki tjedan"}]}]},{"n":7,"phase":"Volumen 2","days":[{"d":"Ponedjeljak","date":"2027-01-18","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":4,"p":0.75,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.57,"rpe":"6-7","note":""},{"n":"Hack čučanj","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-01-20","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.57,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":4,"p":0.75,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":4,"p":0.71,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-01-22","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":5,"p":0.63,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":5,"p":0.63,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Trap bar mrtvo dizanje","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5-5 kg svaki tjedan"}]}]},{"n":8,"phase":"Volumen 2","days":[{"d":"Ponedjeljak","date":"2027-01-25","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":4,"p":0.76,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.57,"rpe":"6-7","note":""},{"n":"Hack čučanj","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-01-27","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.57,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":4,"p":0.76,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":4,"p":0.72,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-01-29","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":5,"p":0.64,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":5,"p":0.64,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":6,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Trap bar mrtvo dizanje","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5-5 kg svaki tjedan"}]}]},{"n":9,"phase":"Volumen 2","days":[{"d":"Ponedjeljak","date":"2027-02-01","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":4,"p":0.77,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.58,"rpe":"6-7","note":""},{"n":"Bulgarian split squat (po nozi)","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-02-03","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.58,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":4,"p":0.77,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":4,"p":0.73,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-02-05","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":5,"p":0.65,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":5,"p":0.65,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":6,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Deficit mrtvo dizanje (2-4 cm)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5 kg svaki tjedan"}]}]},{"n":10,"phase":"Volumen 2","days":[{"d":"Ponedjeljak","date":"2027-02-08","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":4,"p":0.78,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.59,"rpe":"6-7","note":""},{"n":"Bulgarian split squat (po nozi)","b":null,"s":3,"r":9,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-02-10","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.59,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":4,"p":0.78,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":4,"p":0.75,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-02-12","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":5,"p":0.66,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":5,"p":0.66,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":7,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Deficit mrtvo dizanje (2-4 cm)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5 kg svaki tjedan"}]}]},{"n":11,"phase":"Volumen 2","days":[{"d":"Ponedjeljak","date":"2027-02-15","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":4,"p":0.8,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.6,"rpe":"6-7","note":""},{"n":"Bulgarian split squat (po nozi)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-02-17","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.6,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":4,"p":0.8,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":4,"p":0.76,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-02-19","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":5,"p":0.66,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":5,"p":0.66,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Deficit mrtvo dizanje (2-4 cm)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5 kg svaki tjedan"}]}]},{"n":12,"phase":"Volumen 2","days":[{"d":"Ponedjeljak","date":"2027-02-22","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":4,"p":0.81,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":3,"r":5,"p":0.6,"rpe":"6-7","note":""},{"n":"Bulgarian split squat (po nozi)","b":null,"s":3,"r":8,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-02-24","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":3,"r":5,"p":0.6,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":4,"p":0.81,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":4,"p":0.77,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-02-26","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":5,"p":0.67,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":5,"p":0.67,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":6,"p":null,"rpe":"7","note":"isti kg, +1 pon./tj; 4. tj. +2,5-5 kg (lockout)"},{"n":"Deficit mrtvo dizanje (2-4 cm)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"dodaj 2,5 kg svaki tjedan"}]}]},{"n":13,"phase":"Rasterećenje","days":[{"d":"Ponedjeljak","date":"2027-03-01","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":3,"r":4,"p":0.65,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":5,"p":0.5,"rpe":"5-6","note":""},{"n":"Bulgarian split squat (po nozi)","b":null,"s":2,"r":8,"p":null,"rpe":"5-6","note":"rasterećenje - ista vježba, lakše"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":2,"r":10,"p":null,"rpe":"5-6","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-03-03","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":5,"p":0.5,"rpe":"5-6","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":3,"r":4,"p":0.65,"rpe":"6-7","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":2,"r":4,"p":0.6,"rpe":"6-7","note":""}]},{"d":"Petak","date":"2027-03-05","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":2,"r":5,"p":0.55,"rpe":"6","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":2,"r":5,"p":0.55,"rpe":"6","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":2,"r":6,"p":null,"rpe":"5-6","note":"rasterećenje - ista vježba, lakše"},{"n":"Deficit mrtvo dizanje (2-4 cm)","b":null,"s":2,"r":5,"p":null,"rpe":"5-6","note":"rasterećenje - ista vježba, lakše"}]}]},{"n":14,"phase":"Snaga 1","days":[{"d":"Ponedjeljak","date":"2027-03-08","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":3,"p":0.8,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":5,"p":0.58,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":5,"p":0.6,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-03-10","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":5,"p":0.58,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":3,"p":0.8,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":3,"p":0.78,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-03-12","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":4,"p":0.68,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":4,"p":0.68,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Pauzirano mrtvo dizanje (2s pauza)","b":"D","s":3,"r":3,"p":0.6,"rpe":"7","note":"pauza 2s tik iznad poda/ispod koljena"}]}]},{"n":15,"phase":"Snaga 1","days":[{"d":"Ponedjeljak","date":"2027-03-15","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":3,"p":0.82,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":5,"p":0.59,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":5,"p":0.62,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-03-17","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":5,"p":0.59,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":3,"p":0.82,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":3,"p":0.8,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-03-19","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":4,"p":0.69,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":4,"p":0.69,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Pauzirano mrtvo dizanje (2s pauza)","b":"D","s":3,"r":3,"p":0.62,"rpe":"7","note":"pauza 2s tik iznad poda/ispod koljena"}]}]},{"n":16,"phase":"Snaga 1","days":[{"d":"Ponedjeljak","date":"2027-03-22","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":3,"p":0.83,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":5,"p":0.6,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":5,"p":0.64,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-03-24","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":5,"p":0.6,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":3,"p":0.83,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":3,"p":0.81,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-03-26","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":4,"p":0.7,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":4,"p":0.7,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Pauzirano mrtvo dizanje (2s pauza)","b":"D","s":3,"r":3,"p":0.64,"rpe":"7","note":"pauza 2s tik iznad poda/ispod koljena"}]}]},{"n":17,"phase":"Snaga 1","days":[{"d":"Ponedjeljak","date":"2027-03-29","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":3,"p":0.85,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":5,"p":0.61,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":5,"p":0.66,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-03-31","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":5,"p":0.61,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":3,"p":0.85,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":3,"p":0.83,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-04-02","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":4,"p":0.71,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":4,"p":0.71,"rpe":"7-8","note":""},{"n":"Dips s utegom","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Pauzirano mrtvo dizanje (2s pauza)","b":"D","s":3,"r":3,"p":0.66,"rpe":"7","note":"pauza 2s tik iznad poda/ispod koljena"}]}]},{"n":18,"phase":"Snaga 2","days":[{"d":"Ponedjeljak","date":"2027-04-05","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":2,"p":0.86,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":4,"p":0.6,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":3,"p":0.66,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-04-07","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":4,"p":0.6,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":2,"p":0.86,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":2,"p":0.84,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-04-09","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":3,"p":0.72,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":3,"p":0.72,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":6,"p":0.55,"rpe":"7","note":"lakše, malo umora pred vrhunac"}]}]},{"n":19,"phase":"Snaga 2","days":[{"d":"Ponedjeljak","date":"2027-04-12","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":2,"p":0.87,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":4,"p":0.61,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":3,"p":0.68,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-04-14","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":4,"p":0.61,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":2,"p":0.87,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":2,"p":0.85,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-04-16","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":3,"p":0.73,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":3,"p":0.73,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":6,"p":0.57,"rpe":"7","note":"lakše, malo umora pred vrhunac"}]}]},{"n":20,"phase":"Snaga 2","days":[{"d":"Ponedjeljak","date":"2027-04-19","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":2,"p":0.88,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":4,"p":0.62,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":3,"p":0.7,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-04-21","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":4,"p":0.62,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":2,"p":0.88,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":2,"p":0.86,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-04-23","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":3,"p":0.74,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":3,"p":0.74,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":6,"p":0.59,"rpe":"7","note":"lakše, malo umora pred vrhunac"}]}]},{"n":21,"phase":"Snaga 2","days":[{"d":"Ponedjeljak","date":"2027-04-26","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":4,"r":2,"p":0.89,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":4,"p":0.63,"rpe":"6-7","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":3,"r":3,"p":0.72,"rpe":"7","note":"izlaz iz rupe i prvih ~5 cm; pauza bez opuštanja"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":3,"r":10,"p":null,"rpe":"7","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-04-28","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":4,"p":0.63,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":4,"r":2,"p":0.89,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":3,"r":2,"p":0.88,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-04-30","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":3,"r":3,"p":0.75,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":3,"r":3,"p":0.75,"rpe":"7-8","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":3,"r":5,"p":null,"rpe":"7","note":"+2,5 kg svaki tjedan (lockout)"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":3,"r":6,"p":0.61,"rpe":"7","note":"lakše, malo umora pred vrhunac"}]}]},{"n":22,"phase":"Rasterećenje","days":[{"d":"Ponedjeljak","date":"2027-05-03","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":3,"r":3,"p":0.7,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":4,"p":0.55,"rpe":"5-6","note":""},{"n":"Pauzirani čučanj (2s pauza u dnu)","b":"S","s":2,"r":3,"p":0.66,"rpe":"5-6","note":"rasterećenje - ista vježba, lakše"},{"n":"Veslanje (barbell/kabel/DB)","b":null,"s":2,"r":10,"p":null,"rpe":"5-6","note":"povlačenje - svaki tjedan"}]},{"d":"Srijeda","date":"2027-05-05","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":4,"p":0.55,"rpe":"5-6","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":3,"r":3,"p":0.7,"rpe":"6-7","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":2,"r":3,"p":0.65,"rpe":"6-7","note":""}]},{"d":"Petak","date":"2027-05-07","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":2,"r":4,"p":0.6,"rpe":"6","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":2,"r":4,"p":0.6,"rpe":"6","note":""},{"n":"Larsen bench press (bez nogu na podu)","b":null,"s":2,"r":5,"p":null,"rpe":"5-6","note":"rasterećenje - ista vježba, lakše"},{"n":"Rumunjsko mrtvo dizanje (RDL)","b":"D","s":2,"r":6,"p":0.55,"rpe":"5-6","note":"rasterećenje - ista vježba, lakše"}]}]},{"n":23,"phase":"Vrhunac","days":[{"d":"Ponedjeljak","date":"2027-05-10","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":3,"r":2,"p":0.88,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":3,"p":0.65,"rpe":"6-7","note":""},{"n":"Veslanje (barbell/kabel/DB) - lagano","b":null,"s":2,"r":10,"p":null,"rpe":"6","note":"održavanje, kratko"}]},{"d":"Srijeda","date":"2027-05-12","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":3,"p":0.65,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":3,"r":2,"p":0.88,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":2,"r":2,"p":0.87,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-05-14","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":2,"r":3,"p":0.75,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":2,"r":3,"p":0.75,"rpe":"7-8","note":""}]}]},{"n":24,"phase":"Vrhunac","days":[{"d":"Ponedjeljak","date":"2027-05-17","ex":[{"n":"Čučanj (Squat) - glavna serija","b":"S","s":2,"r":2,"p":0.91,"rpe":"8-9","note":""},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":2,"r":3,"p":0.68,"rpe":"6-7","note":""},{"n":"Veslanje (barbell/kabel/DB) - lagano","b":null,"s":2,"r":10,"p":null,"rpe":"6","note":"održavanje, kratko"}]},{"d":"Srijeda","date":"2027-05-19","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":2,"r":3,"p":0.68,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija","b":"B","s":2,"r":2,"p":0.91,"rpe":"8-9","note":"pauza kao na natjecanju"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija","b":"D","s":2,"r":1,"p":0.9,"rpe":"8-9","note":""}]},{"d":"Petak","date":"2027-05-21","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":2,"r":2,"p":0.78,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":2,"r":2,"p":0.78,"rpe":"7-8","note":""}]}]},{"n":25,"phase":"Vrhunac","days":[{"d":"Ponedjeljak","date":"2027-05-24","ex":[{"n":"Čučanj (Squat) - glavna serija - OTVARAČ (simulacija meeta)","b":"S","s":1,"r":1,"p":0.9,"rpe":"8-9","note":"odmor 3-5 min između pokušaja kao na meetu; sve na komande suca"},{"n":"Čučanj (Squat) - glavna serija - 2. POKUŠAJ (simulacija meeta)","b":"S","s":1,"r":1,"p":0.95,"rpe":"8-9","note":"odmor 3-5 min između pokušaja kao na meetu; sve na komande suca"},{"n":"Bench press (pauza 1s) - lagano/tehnika","b":"B","s":1,"r":3,"p":0.7,"rpe":"6-7","note":""},{"n":"Veslanje (barbell/kabel/DB) - lagano","b":null,"s":2,"r":10,"p":null,"rpe":"6","note":"održavanje, kratko"}]},{"d":"Srijeda","date":"2027-05-26","ex":[{"n":"Čučanj (Squat) - lagano/tehnika","b":"S","s":1,"r":3,"p":0.7,"rpe":"6-7","note":""},{"n":"Bench press (pauza 1s) - glavna serija - OTVARAČ (simulacija meeta)","b":"B","s":1,"r":1,"p":0.9,"rpe":"8-9","note":"odmor 3-5 min između pokušaja kao na meetu; sve na komande suca"},{"n":"Bench press (pauza 1s) - glavna serija - 2. POKUŠAJ (simulacija meeta)","b":"B","s":1,"r":1,"p":0.95,"rpe":"8-9","note":"odmor 3-5 min između pokušaja kao na meetu; sve na komande suca"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija - OTVARAČ (simulacija meeta)","b":"D","s":1,"r":1,"p":0.9,"rpe":"8-9","note":"odmor 3-5 min između pokušaja kao na meetu; sve na komande suca"},{"n":"Mrtvo dizanje (Deadlift) - glavna serija - 2. POKUŠAJ (simulacija meeta)","b":"D","s":1,"r":1,"p":0.93,"rpe":"8-9","note":"odmor 3-5 min između pokušaja kao na meetu; sve na komande suca"}]},{"d":"Petak","date":"2027-05-28","ex":[{"n":"Čučanj (Squat) - srednje","b":"S","s":2,"r":2,"p":0.8,"rpe":"7-8","note":""},{"n":"Bench press (pauza 1s) - srednje","b":"B","s":2,"r":2,"p":0.8,"rpe":"7-8","note":""}]}]},{"n":26,"phase":"Taper / otvarači","days":[{"d":"Ponedjeljak","date":"2027-05-31","ex":[{"n":"Čučanj - probni otvarač","b":"S","s":2,"r":1,"p":0.8,"rpe":"7","note":"eksplozivno, simulacija natjecateljske izvedbe (čekaj signal)"},{"n":"Bench press (pauza, lagana aktivacija)","b":"B","s":2,"r":3,"p":0.55,"rpe":"5-6","note":"kratko, samo održavanje"}]},{"d":"Srijeda","date":"2027-06-02","ex":[{"n":"Bench press (pauza) - probni otvarač","b":"B","s":2,"r":1,"p":0.8,"rpe":"7","note":"eksplozivno, čekaj komandu za pauzu i press"},{"n":"Mrtvo dizanje - probni otvarač","b":"D","s":1,"r":1,"p":0.78,"rpe":"7","note":"eksplozivno, simulacija natjecateljske izvedbe"}]},{"d":"Petak","date":"2027-06-04","ex":[{"n":"Čučanj (lagana aktivacija)","b":"S","s":2,"r":3,"p":0.55,"rpe":"5-6","note":"kratko, samo održavanje"},{"n":"Bench press (pauza, lagana aktivacija)","b":"B","s":2,"r":3,"p":0.55,"rpe":"5-6","note":"kratko, samo održavanje"}]}]},{"n":27,"phase":"Natjecateljski tjedan","days":[{"d":"Ponedjeljak","date":"2027-06-07","ex":[{"n":"Čučanj (primer)","b":"S","s":1,"r":1,"p":0.6,"rpe":"5-6","note":"kratko, samo 'probuditi' živčani sustav"},{"n":"Bench press (pauza, primer)","b":"B","s":1,"r":1,"p":0.6,"rpe":"5-6","note":"kratko"},{"n":"Mrtvo dizanje (primer, opcionalno)","b":"D","s":1,"r":1,"p":0.55,"rpe":"5-6","note":"opcionalno - preskoči ako se osjećaš umorno"}]},{"d":"Srijeda","date":"2027-06-09","ex":[{"n":"ODMOR","rest":true,"note":"potpuni odmor ili lagana šetnja/mobilnost"}]},{"d":"Petak","date":"2027-06-11","ex":[{"n":"ODMOR","rest":true,"note":"potpuni odmor, pripremi opremu za natjecanje"}]},{"d":"Subota","date":"2027-06-12","ex":[{"n":"NATJECANJE - Zagreb","meet":true,"note":"Pretpostavka: subota 12.6.2027. (vikend natjecanja 12.-13.6.). Ako nastupaš u nedjelju, pomakni za jedan dan."}]}]}],"meetDate":"2027-06-12"};
+const WEEKS = DATA.weeks;
+const MEET = DATA.meetDate;
+const PH = {"Volumen 1":"Volumen1","Volumen 2":"Volumen2","Rasterećenje":"Rasterecenje","Snaga 1":"Snaga1","Snaga 2":"Snaga2","Vrhunac":"Vrhunac","Taper / otvarači":"Taper","Natjecateljski tjedan":"Meet"};
+const PH_TXT = {
+ "Volumen 1":"Više serija i ponavljanja uz umjeren RPE. Gradiš radni kapacitet i tehniku.",
+ "Volumen 2":"Volumen ostaje visok, postotci rastu u odnosu na prvu fazu.",
+ "Rasterećenje":"Manje serija, iste vježbe. Cilj je oporavak prije sljedeće faze.",
+ "Snaga 1":"Manje ponavljanja i teža opterećenja.",
+ "Snaga 2":"Najteži rad u pripremi. Težine su blizu natjecateljskih.",
+ "Vrhunac":"Kratki treninzi bez dodatnih vježbi. Tjedan 25 je simulacija meeta s otvaračem i drugim pokušajem.",
+ "Taper / otvarači":"Smanjen volumen i probni otvarači. Cilj je svježina.",
+ "Natjecateljski tjedan":"Primer u ponedjeljak, odmor do natjecanja."
+};
+const MON = ["sij","velj","ožu","tra","svi","lip","srp","kol","ruj","lis","stu","pro"];
+const DAYS_SHORT = {"Ponedjeljak":"pon","Srijeda":"sri","Petak":"pet","Subota":"sub"};
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let maxes = store.get("pl27-max",{S:245,B:145,D:240});
+let done = store.get("pl27-sets",{});
+const parse = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmtD = s => {const d=parse(s);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."};
+const fmtKg = x => (Number.isInteger(x)?String(x):x.toFixed(1).replace(".",","));
+const kg = (b,p) => Math.round(maxes[b]*p/2.5)*2.5;
+const today = (()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+const dayDiff = (a,b) => Math.round((a-b)/864e5);
+const isoOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const todayIso = isoOf(today);
+
+function weekOfToday(){
+  const start = parse(WEEKS[0].days[0].date);
+  const diff = dayDiff(today,start);
+  if(diff<0) return 1;
+  return Math.min(WEEKS.length, Math.floor(diff/7)+1);
+}
+const NOW = weekOfToday();
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let cur = NOW, tab = "w";
+function readHash(){
+  const h = location.hash.replace("#","");
+  if(h==="natjecanje"){tab="m"}
+  else if(/^tjedan-\d+$/.test(h)){const n=+h.slice(7);if(n>=1&&n<=WEEKS.length){cur=n;tab="w"}}
+}
+function writeHash(){
+  const h = tab==="m" ? "natjecanje" : "tjedan-"+cur;
+  if(location.hash!=="#"+h){try{history.replaceState(null,"","#"+h)}catch(e){location.hash=h}}
+}
+
+function split(name){
+  const parts = name.split(" - ");
+  return {t:parts[0], q:parts.slice(1).join(" · ")};
+}
+function weekRange(w){
+  const f=w.days[0].date, l=w.days[w.days.length-1].date;
+  return fmtD(f)+" – "+fmtD(l);
+}
+
+function renderStrip(){
+  const el = document.getElementById("strip");
+  el.innerHTML = WEEKS.map(w=>`<button class="chip${w.n===NOW?" now":""}" data-w="${w.n}" style="--c:var(--ph-${PH[w.phase]})" aria-label="Tjedan ${w.n}, ${esc(w.phase)}" ${tab==="w"&&w.n===cur?'aria-current="true"':""}><b>${w.n}</b><i></i></button>`).join("");
+  const c = el.querySelector('[aria-current="true"]');
+  if(c) el.scrollLeft = c.offsetLeft - el.clientWidth/2 + c.offsetWidth/2;
+}
+
+function setsDone(wi,di,ei,n){let c=0;for(let i=0;i<n;i++)if(done[wi+"-"+di+"-"+ei+"-"+i])c++;return c}
+function exHtml(e,wi,di,ei){
+  if(e.rest) return `<div class="ex rest"><div class="name">Odmor</div><div class="meta">${esc(e.note)}</div></div>`;
+  if(e.meet) return `<div class="ex meet"><div class="name">${esc(e.n)}</div><div class="meta">${esc(e.note)}</div></div>`;
+  const on = setsDone(wi,di,ei,e.s)===e.s;
+  const {t,q} = split(e.n);
+  const hasLoad = e.b && e.p!=null;
+  const sr = e.s+"×"+e.r;
+  const meta = [hasLoad? Math.round(e.p*1000)/10+"%" : "", e.rpe?("RPE "+e.rpe):""].filter(Boolean).join(" · ");
+  const load = hasLoad ? `<div class="load"><b>${fmtKg(kg(e.b,e.p))}</b><small>kg</small><span class="sr">${sr}</span></div>`
+                       : `<div class="load"><span class="sr">${sr}</span></div>`;
+  const chips = Array.from({length:e.s},(_,si)=>{const k=wi+"-"+di+"-"+ei+"-"+si, p=!!done[k];
+    return `<button type="button" class="set" data-k="${k}" aria-pressed="${p}" aria-label="${esc(t)}, serija ${si+1} od ${e.s}"><span class="n">${si+1}</span><span class="t">✓</span></button>`}).join("");
+  return `<div class="ex ${hasLoad&&!/RDL|Rumunj/.test(e.n)?"main":"acc"}${on?" done":""}">
+    <div class="name">${esc(t)}${q?`<span class="q">${esc(q)}</span>`:""}</div>${load}
+    <div class="meta">${esc(meta)}</div><div class="sets" role="group" aria-label="Serije">${chips}</div>${e.note?`<div class="note">${esc(e.note)}</div>`:""}</div>`;
+}
+
+function renderWeek(){
+  const w = WEEKS[cur-1], c = `var(--ph-${PH[w.phase]})`;
+  const start = parse(WEEKS[0].days[0].date);
+  let banner = "";
+  if(today<start) banner = `<div class="banner">Program počinje u ponedjeljak ${fmtD(WEEKS[0].days[0].date)}2026. (za ${dayDiff(start,today)} dana).</div>`;
+  const days = w.days.map((d,di)=>{
+    const ex = d.ex.reduce((s,e)=>s+(e.rest||e.meet?0:e.s),0);
+    const dn = d.ex.reduce((s,e,ei)=>s+(e.rest||e.meet?0:setsDone(cur,di,ei,e.s)),0);
+    return `<article class="day${d.date===todayIso?" today":""}" data-di="${di}">
+      <div class="dh"><h3>${d.d}</h3><span class="date">${fmtD(d.date)}</span>${d.date===todayIso?'<span class="tag">Danas</span>':""}<span class="sp"></span>${ex?`<span class="prog${dn===ex?" full":""}">${dn}/${ex} serija</span>`:""}</div>
+      ${d.ex.map((e,ei)=>exHtml(e,cur,di,ei)).join("")}</article>`;
+  }).join("");
+  document.getElementById("view").innerHTML = `${banner}
+    <div class="whead"><div>
+      <h2>Tjedan ${cur} <span class="small" style="font-family:var(--f-body);text-transform:none;font-weight:400;font-size:18px">· ${weekRange(w)}</span></h2>
+      <div class="phase" style="--c:${c}">${esc(w.phase)}</div>
+      <p class="wsub">${esc(PH_TXT[w.phase]||"")}</p></div>
+      <div class="nav">${cur!==NOW?'<button class="btn primary" data-go="now">Ovaj tjedan</button>':""}<button class="btn" data-go="prev" ${cur===1?"disabled":""}>← Prethodni</button><button class="btn" data-go="next" ${cur===WEEKS.length?"disabled":""}>Sljedeći →</button></div></div>
+    <div class="days">${days}</div>
+    <p class="small" style="margin-top:14px">Kilaže se računaju iz maksimuma (${maxes.S} / ${maxes.B} / ${maxes.D} kg) i zaokružuju na 2,5 kg. Maksimume možeš promijeniti na kartici Natjecanje i faze.</p>`;
+}
+
+function phaseTable(){
+  const groups=[];
+  WEEKS.forEach(w=>{const g=groups[groups.length-1]; if(g&&g.phase===w.phase){g.to=w;} else groups.push({phase:w.phase,from:w,to:w});});
+  return groups.map(g=>`<tr><td><span class="ph-dot" style="--c:var(--ph-${PH[g.phase]})"></span><button class="link" data-wk="${g.from.n}">${esc(g.phase)}</button></td>
+    <td class="n">${g.from.n===g.to.n?g.from.n:g.from.n+"–"+g.to.n}</td><td>${fmtD(g.from.days[0].date)} – ${fmtD(g.to.days[g.to.days.length-1].date)}</td></tr>`).join("");
+}
+const ATT = [["Otvarač",0.91],["Drugi",0.965],["Treći",1.01]];
+function renderMeet(){
+  const L = {S:"Čučanj",B:"Bench",D:"Mrtvo dizanje"};
+  const att = ["S","B","D"].map(b=>`<tr><td><b>${L[b]}</b></td>${ATT.map(a=>`<td class="n big">${fmtKg(Math.round(maxes[b]*a[1]/2.5)*2.5)}</td>`).join("")}</tr>`).join("");
+  const tot = ATT.map(a=>fmtKg(["S","B","D"].reduce((s,b)=>s+Math.round(maxes[b]*a[1]/2.5)*2.5,0)));
+  document.getElementById("view").innerHTML = `
+  <div class="sec grid2">
+    <div class="panel"><h2 style="font-size:24px">Pokušaji</h2>
+      <div class="tw"><table><thead><tr><th>Disciplina</th>${ATT.map(a=>`<th class="n">${a[0]} (${Math.round(a[1]*1000)/10}%)</th>`).join("")}</tr></thead>
+      <tbody>${att}<tr><td><b>Total</b></td>${tot.map(t=>`<td class="n big">${t}</td>`).join("")}</tr></tbody></table></div>
+      <div class="maxes">
+        <label>Čučanj max<input id="mS" type="number" inputmode="decimal" step="2.5" min="40" value="${maxes.S}"></label>
+        <label>Bench max<input id="mB" type="number" inputmode="decimal" step="2.5" min="40" value="${maxes.B}"></label>
+        <label>Mrtvo max<input id="mD" type="number" inputmode="decimal" step="2.5" min="40" value="${maxes.D}"></label>
+      </div>
+      <p class="small">Promjena maksimuma preračuna sve kilaže na ovoj stranici. Tablica na Google Sheetsu ima svoje polje za maksimume.</p>
+    </div>
+    <div class="panel"><h2 style="font-size:24px">Natjecanje</h2>
+      <p style="margin:0 0 6px"><b>Subota 12.6.2027., Zagreb</b> (pretpostavka)</p>
+      <p class="small" style="margin:0 0 12px">Vikend je 12.–13.6. Ako nastupaš u nedjelju, pomakni meet week za jedan dan. Tjedan 25 je simulacija meeta.</p>
+      <ul class="plain small">
+        <li>Rezanje u kategoriju 83 kg: oko 0,3 kg tjedno, oko 84–85 kg do tjedna 22–24. U Vrhuncu ne produbljuj deficit.</li>
+        <li>Ako oporavak zaostaje, prvo smanji serije dodatnih vježbi.</li>
+        <li>Čučanj zapinje oko 5 cm iznad dna: paused squat i SSB. Bench zapinje u lockoutu: Larsen, dips s utegom i triceps.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sec"><h2>Faze</h2><div class="panel"><div class="tw"><table><thead><tr><th>Faza</th><th class="n">Tjedni</th><th>Datumi</th></tr></thead><tbody>${phaseTable()}</tbody></table></div></div></div>`;
+}
+
+function updateTop(){
+  document.getElementById("cWeek").textContent = NOW+"/"+WEEKS.length;
+  const dd = dayDiff(parse(MEET),today);
+  const b = document.getElementById("cDays"), l = document.getElementById("cDaysL");
+  if(dd>=0){b.textContent=dd;l.textContent="Dana do meeta"}else{b.textContent="✓";l.textContent="Meet je prošao"}
+}
+function paint(){
+  document.getElementById("tabW").setAttribute("aria-selected",tab==="w");
+  document.getElementById("tabM").setAttribute("aria-selected",tab==="m");
+  renderStrip();
+  tab==="w" ? renderWeek() : renderMeet();
+  writeHash();
+}
+function go(n){cur=Math.max(1,Math.min(WEEKS.length,n));tab="w";paint();window.scrollTo({top:0})}
+
+function toggleSet(btn){
+  const k=btn.dataset.k, on=!done[k];
+  if(on) done[k]=1; else delete done[k];
+  store.set("pl27-sets",done);
+  btn.setAttribute("aria-pressed",on);
+  const ex=btn.closest(".ex"), sets=ex.querySelectorAll(".set");
+  ex.classList.toggle("done",[...sets].every(s=>s.getAttribute("aria-pressed")==="true"));
+  const day=btn.closest(".day"), all=day.querySelectorAll(".set"), n=[...all].filter(s=>s.getAttribute("aria-pressed")==="true").length;
+  const p=day.querySelector(".prog"); if(p){p.textContent=n+"/"+all.length+" serija";p.classList.toggle("full",n===all.length)}
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.id==="tabW"){tab="w";paint()}
+  else if(t.id==="tabM"){tab="m";paint()}
+  else if(t.dataset.k){toggleSet(t)}
+  else if(t.dataset.w){go(+t.dataset.w)}
+  else if(t.dataset.wk){go(+t.dataset.wk)}
+  else if(t.dataset.go){go(t.dataset.go==="now"?NOW:t.dataset.go==="prev"?cur-1:cur+1)}
+});
+document.addEventListener("change",e=>{
+  const i=e.target;
+  if(/^m[SBD]$/.test(i.id||"")){
+    const v=parseFloat(i.value); if(!(v>=40&&v<=600)) return;
+    maxes[i.id[1]]=v; store.set("pl27-max",maxes); renderMeet();
+    const f=document.getElementById(i.id); if(f) f.focus();
+  }
+});
+window.addEventListener("hashchange",()=>{readHash();paint()});
+readHash(); updateTop(); paint();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
