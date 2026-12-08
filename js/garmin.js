@@ -161,8 +161,12 @@
       if (score == null) score = num(deepGet(it, 'overallScore'));
       if (score == null) score = num(deepGet(it, 'sleepScore'));
       if (!d) return;
-      if (secs != null && secs > 0) out.push({ d, sleepH: round(secs / 3600, 2), score });
-      else if (score != null) out.push({ d, sleepH: null, score });
+      let hrv = num(deepGet(it, 'avgOvernightHrv'));
+      if (hrv != null) hrv = Math.round(hrv);
+      let rhr = num(deepGet(it, 'restingHeartRate'));
+      if (rhr != null && !(rhr > 25 && rhr < 150)) rhr = null;
+      if (secs != null && secs > 0) out.push({ d, sleepH: round(secs / 3600, 2), score, hrv, rhr });
+      else if (score != null) out.push({ d, sleepH: null, score, hrv, rhr });
     });
     return out;
   }
@@ -192,6 +196,7 @@
       const d = dateOf(deepGet(it, 'calendarDate'));
       let v = num(deepGet(it, 'restingHeartRate'));
       if (v == null) v = num(deepGet(it, 'restingHeartRateInBeatsPerMinute'));
+      if (v == null) v = num(deepGet(deepGet(it, 'heartRate') || {}, 'restingValue'));
       if (v == null) v = findNum(it, /rest.*(heart|hr|bpm)|(heart|hr).*rest/i, 25, 150);
       if (d && v != null && v > 25 && v < 150) out.push({ d, rhr: Math.round(v) });
     });
@@ -225,6 +230,8 @@
       if (!d || v == null) return;
       (entries[d] = entries[d] || {})[f] = v;
     };
+    const sleepHrv = {};
+    const sleepRhr = {};
     const step = async (label, fn) => {
       try {
         await fn();
@@ -243,6 +250,8 @@
           put(x.d, 'sleepH', x.sleepH);
           put(x.d, 'score', x.score);
           counts.sleep++;
+          if (x.hrv != null) sleepHrv[x.d] = x.hrv;
+          if (x.rhr != null) sleepRhr[x.d] = x.rhr;
         });
       }
     });
@@ -300,6 +309,19 @@
           put(x.d, 'w', x.w);
           counts.weight++;
         });
+      }
+    });
+    // dopune iz podataka o spavanju, samo za dane koje drugi izvori nisu pokrili
+    Object.keys(sleepHrv).forEach((d) => {
+      if (!(entries[d] && entries[d].hrv != null)) {
+        put(d, 'hrv', sleepHrv[d]);
+        counts.hrv++;
+      }
+    });
+    Object.keys(sleepRhr).forEach((d) => {
+      if (!(entries[d] && entries[d].rhr != null)) {
+        put(d, 'rhr', sleepRhr[d]);
+        counts.rhr++;
       }
     });
     return { entries, errors, raw, counts, start, end };
