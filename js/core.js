@@ -13,7 +13,7 @@
     log: {}, // "w-d-e": { n?, name?, s: { i: { kg?, reps?, rpe?, done? } } }
     swaps: [], // [{ orig, to, from }]
     custom: [], // [{ name, g }]
-    well: {}, // "YYYY-MM-DD": { w, sleepH, score, hrv, rhr, feel, note, src: { polje: 'm' | 'g' } }
+    well: {}, // "YYYY-MM-DD": { w, sleepH, score, rhr, feel, note, src: { polje: 'm' | 'g' } }
     notes: {}, // "w-d": tekst
     garmin: { key: '', last: null },
     ui: {},
@@ -325,7 +325,7 @@
   }
 
   /* ---------- oporavak i težina ---------- */
-  const WELL_FIELDS = ['w', 'sleepH', 'score', 'hrv', 'rhr', 'feel', 'note'];
+  const WELL_FIELDS = ['w', 'sleepH', 'score', 'rhr', 'feel', 'note'];
   function getWell(date) {
     return state.well[date] || null;
   }

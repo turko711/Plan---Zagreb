@@ -285,7 +285,6 @@
     return [
       timeSpec({ id: 'w', title: 'Tjelesna težina', sub: 'Točke su dnevna vaganja, linija je prosjek 7 dana. Siva crta je 83 kg.', field: 'w', label: 'Težina', unit: 'kg', dec: 1, css: 'var(--c-s)', refs: [{ y: 83, label: '83 kg' }], line2: weightPlan, legend: [{ name: 'Težina', css: 'var(--c-s)', kind: 'ln' }, { name: 'Plan −0,3 kg tjedno', css: 'var(--muted)', kind: 'ln' }], empty: 'Upiši težinu na kartici Oporavak' }),
       timeSpec({ id: 'sleep', title: 'Spavanje', sub: 'Sati sna po noći, prosjek 7 dana i raspon 7–9 h.', field: 'sleepH', label: 'Spavanje', unit: 'h', dec: 1, css: 'var(--c-r)', band: { lo: 7, hi: 9, label: 'cilj 7–9 h' }, empty: 'Upiši san ili poveži Garmin na kartici Oporavak', extra: (rec) => (rec.score != null ? [{ value: String(rec.score), name: 'ocjena sna' }] : []) }),
-      timeSpec({ id: 'hrv', title: 'HRV preko noći', sub: 'Prosječni noćni HRV u ms.', field: 'hrv', label: 'HRV', unit: 'ms', dec: 0, css: 'var(--c-d)', empty: 'Upiši HRV ili poveži Garmin na kartici Oporavak' }),
       timeSpec({ id: 'rhr', title: 'Puls u mirovanju', sub: 'Otkucaji u minuti.', field: 'rhr', label: 'Puls', unit: 'bpm', dec: 0, css: 'var(--c-b)', empty: 'Upiši puls ili poveži Garmin na kartici Oporavak' }),
       timeSpec({ id: 'feel', title: 'Osjećaj', sub: 'Subjektivna ocjena dana od 1 (loše) do 5 (odlično).', field: 'feel', label: 'Osjećaj', unit: '', dec: 0, css: 'var(--c-o)', empty: 'Ocijeni dan na kartici Oporavak' }),
     ];
@@ -306,14 +305,12 @@
     const a = C.weekAgg(now, 'actual');
     const p = C.weekAgg(now, 'plan');
     const sl = last7('sleepH');
-    const hv = last7('hrv');
     const ws = C.wellDates().filter((d) => C.getWell(d).w != null);
     const wLast = ws.length ? +C.getWell(ws[ws.length - 1]).w : null;
     const t = [];
     t.push(tile('Serije, tjedan ' + now, a.total + ' / ' + p.total, 'odrađeno / plan'));
     t.push(tile('Tonaža, tjedan ' + now, num(tonOf(a), 1) + ' t', 'plan ' + num(tonOf(p), 1) + ' t'));
     t.push(tile('Spavanje, 7 dana', sl.length ? num(sum(sl) / sl.length, 1) + ' h' : '–', sl.length ? sl.length + ' unosa' : 'nema unosa'));
-    t.push(tile('HRV, 7 dana', hv.length ? num(sum(hv) / hv.length, 0) + ' ms' : '–', hv.length ? hv.length + ' unosa' : 'nema unosa'));
     const rh = last7('rhr');
     t.push(tile('Puls u mirovanju, 7 dana', rh.length ? num(sum(rh) / rh.length, 0) + ' bpm' : '–', rh.length ? rh.length + ' unosa' : 'nema unosa'));
     t.push(tile('Težina', wLast != null ? num(wLast, 1) + ' kg' : '–', wLast != null ? (wLast > 83 ? 'još ' + num(wLast - 83, 1) + ' kg do 83' : 'u kategoriji 83 kg') : 'nema unosa'));

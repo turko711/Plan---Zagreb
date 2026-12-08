@@ -1,4 +1,4 @@
-/* Kartica "Oporavak": težina, san, HRV, osjećaj, plus Garmin sinkronizacija. */
+/* Kartica "Oporavak": težina, san, puls, osjećaj, plus Garmin sinkronizacija. */
 (function () {
   'use strict';
   const PL = window.PL;
@@ -13,7 +13,6 @@
     w: { label: 'Težina (kg)', im: 'decimal', min: 30, max: 300, dec: 1, ph: 'npr. 90,5' },
     sleepH: { label: 'Spavanje (h)', im: 'decimal', min: 0, max: 24, dec: 2, ph: 'npr. 7,5 ili 7:30' },
     score: { label: 'Ocjena sna (0–100)', im: 'numeric', min: 0, max: 100, dec: 0, ph: 'npr. 82' },
-    hrv: { label: 'HRV (ms)', im: 'numeric', min: 5, max: 300, dec: 0, ph: 'npr. 62' },
     rhr: { label: 'Puls u mirovanju (bpm)', im: 'numeric', min: 25, max: 150, dec: 0, ph: 'npr. 54' },
   };
 
@@ -54,7 +53,7 @@
       '<button type="button" class="btn" data-act="dnext" aria-label="Sljedeći dan"' + (wd >= t ? ' disabled' : '') + '>→</button>' +
       '<button type="button" class="btn" data-act="dtoday"' + (wd === t ? ' hidden' : '') + '>Danas</button>' +
       '</div>' +
-      '<div class="fgrid">' + inp('w') + inp('sleepH') + inp('score') + inp('hrv') + inp('rhr') + '</div>' +
+      '<div class="fgrid">' + inp('w') + inp('sleepH') + inp('score') + inp('rhr') + '</div>' +
       '<div class="feel" role="group" aria-label="Osjećaj dana"><span class="small">Osjećaj</span>' +
       [1, 2, 3, 4, 5].map((n) => '<button type="button" data-feel="' + n + '" aria-pressed="' + (rec.feel === n) + '" aria-label="Osjećaj ' + n + ' od 5">' + n + '</button>').join('') +
       '<span class="small">1 loše · 5 odlično</span></div>' +
@@ -66,12 +65,12 @@
   function listRowHtml(d) {
     const r = C.getWell(d);
     const f = (v) => (v == null ? '–' : fmtKg(v));
-    return '<button type="button" data-pick="' + d + '"><span>' + C.fmtD(d) + '</span><span>' + f(r.w) + '</span><span>' + f(r.sleepH) + '</span><span>' + f(r.hrv) + '</span><span>' + (r.feel == null ? '–' : r.feel) + '</span></button>';
+    return '<button type="button" data-pick="' + d + '"><span>' + C.fmtD(d) + '</span><span>' + f(r.w) + '</span><span>' + f(r.sleepH) + '</span><span>' + f(r.rhr) + '</span><span>' + (r.feel == null ? '–' : r.feel) + '</span></button>';
   }
   function listHtml() {
     const ds = C.wellDates().slice(-14).reverse();
     if (!ds.length) return '<p class="small" style="margin:0">Još nema unosa.</p>';
-    return '<div class="rec-list"><div class="h"><span>Datum</span><span>Težina</span><span>San (h)</span><span>HRV</span><span>Osjećaj</span></div>' + ds.map(listRowHtml).join('') + '</div>';
+    return '<div class="rec-list"><div class="h"><span>Datum</span><span>Težina</span><span>San (h)</span><span>Puls</span><span>Osjećaj</span></div>' + ds.map(listRowHtml).join('') + '</div>';
   }
   // dodaje ili osvježava samo jedan redak, tako da se tipke ne zamjenjuju dok korisnik tapka
   function updateListRow(d) {
@@ -92,7 +91,7 @@
     }
     let list = $('.rec-list', box);
     if (!list) {
-      box.innerHTML = '<div class="rec-list"><div class="h"><span>Datum</span><span>Težina</span><span>San (h)</span><span>HRV</span><span>Osjećaj</span></div></div>';
+      box.innerHTML = '<div class="rec-list"><div class="h"><span>Datum</span><span>Težina</span><span>San (h)</span><span>Puls</span><span>Osjećaj</span></div></div>';
       list = $('.rec-list', box);
     }
     const rows = $$('[data-pick]', list);
@@ -112,8 +111,8 @@
     if (!l) return { cls: '', txt: '' };
     if (l.ok) {
       const c = l.counts || {};
-      const total = (c.sleep || 0) + (c.hrv || 0) + (c.rhr || 0) + (c.weight || 0);
-      let t = 'Zadnja sinkronizacija ' + fmtAt(l.at) + ' (' + l.days + ' d): spavanje ' + (c.sleep || 0) + ', HRV ' + (c.hrv || 0) + ', puls ' + (c.rhr || 0) + ', težina ' + (c.weight || 0) + '.';
+      const total = (c.sleep || 0) + (c.rhr || 0) + (c.weight || 0);
+      let t = 'Zadnja sinkronizacija ' + fmtAt(l.at) + ' (' + l.days + ' d): spavanje ' + (c.sleep || 0) + ', puls ' + (c.rhr || 0) + ', težina ' + (c.weight || 0) + '.';
       if (!total && !(l.errors && l.errors.length)) t += ' Garmin nije vratio podatke za to razdoblje. Provjeri je li sat sinkroniziran s aplikacijom Garmin Connect.';
       if (l.errors && l.errors.length) t += ' Dio nije uspio: ' + l.errors.join(' · ');
       return { cls: l.errors && l.errors.length ? 'err' : 'ok', txt: t };
@@ -133,7 +132,7 @@
       o.broj = r.counts;
       Object.keys(r.raw || {}).forEach((k) => {
         const v = r.raw[k];
-        o['odgovor_' + k] = k === 'daily' ? JSON.stringify(v).slice(0, 120) : k === 'dailyKeys' || k === 'hrvDay' ? v : k === 'dailyTop' ? String(v).slice(0, 700) : JSON.stringify(v).slice(0, 350);
+        o['odgovor_' + k] = k === 'daily' ? JSON.stringify(v).slice(0, 120) : k === 'dailyKeys' ? v : k === 'dailyTop' ? String(v).slice(0, 700) : JSON.stringify(v).slice(0, 350);
       });
     }
     if (e) {
@@ -152,7 +151,7 @@
       '<li>Prihvati uvjete, odaberi trajanje (od 30 dana do godine) i klikni Create.</li>' +
       '<li>Kopiraj ključ odmah, Garmin ga prikazuje samo jednom, i zalijepi ga ovdje.</li></ol>' +
       '<p class="small">Ključ daje samo čitanje tvojih podataka. Sprema se samo na ovom mobitelu i ne ulazi u izvezenu sigurnosnu kopiju. Kad istekne, napravi novi.</p></details>';
-    let h = '<h2 style="font-size:24px">Garmin</h2><p class="small" style="margin:0 0 10px">Spavanje, HRV, puls u mirovanju i težina povlače se iz Garmin Connecta (službeni Personal API, samo čitanje).</p>';
+    let h = '<h2 style="font-size:24px">Garmin</h2><p class="small" style="margin:0 0 10px">Spavanje, puls u mirovanju i težina povlače se iz Garmin Connecta (službeni Personal API, samo čitanje).</p>';
     if (!g.key) {
       h += '<label class="field"><span>API ključ</span><input type="password" id="gKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Zalijepi ključ iz Garmin Connecta"></label>' + '<div class="row"><button type="button" class="btn primary" data-act="gsave">Spremi i sinkroniziraj</button></div>';
     } else {

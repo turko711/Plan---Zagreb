@@ -83,5 +83,5 @@
   }
 
   PL.views = PL.views || {};
-  PL.ui = { esc, $, $$, PH, PH_ABBR, PH_TXT, phVar, LIFT, fmtKg, fmtNum, fmtLong, parseVal, nowWeek, weekRange, split, toast, version: '3.0.3' };
+  PL.ui = { esc, $, $$, PH, PH_ABBR, PH_TXT, phVar, LIFT, fmtKg, fmtNum, fmtLong, parseVal, nowWeek, weekRange, split, toast, version: '3.0.4' };
 })();

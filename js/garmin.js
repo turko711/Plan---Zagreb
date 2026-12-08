@@ -1,5 +1,5 @@
 /* Garmin Connect Personal API (službeni, samo za čitanje vlastitih podataka).
-   Tok: osobni API ključ -> POST na token endpoint -> Bearer token (24 h) -> GET sleep / HRV / težina / dnevni sažetak.
+   Tok: osobni API ključ -> POST na token endpoint -> Bearer token (24 h) -> GET sleep / težina / dnevni sažetak.
    Putanje su iz Garminovog službenog Python klijenta. Oblik odgovora parsiran je tolerantno jer
    nije moguće provjeriti sve varijante bez stvarnog računa. */
 (function () {
@@ -161,22 +161,10 @@
       if (score == null) score = num(deepGet(it, 'overallScore'));
       if (score == null) score = num(deepGet(it, 'sleepScore'));
       if (!d) return;
-      let hrv = num(deepGet(it, 'avgOvernightHrv'));
-      if (hrv != null) hrv = Math.round(hrv);
       let rhr = num(deepGet(it, 'restingHeartRate'));
       if (rhr != null && !(rhr > 25 && rhr < 150)) rhr = null;
-      if (secs != null && secs > 0) out.push({ d, sleepH: round(secs / 3600, 2), score, hrv, rhr });
-      else if (score != null) out.push({ d, sleepH: null, score, hrv, rhr });
-    });
-    return out;
-  }
-  function parseHrv(j) {
-    const out = [];
-    rows(j, 'hrvSummaries').forEach((it) => {
-      const d = dateOf(deepGet(it, 'calendarDate'));
-      let v = num(deepGet(it, 'lastNightAvg'));
-      if (v == null) v = num(deepGet(it, 'avgOvernightHrv'));
-      if (d && v != null) out.push({ d, hrv: Math.round(v) });
+      if (secs != null && secs > 0) out.push({ d, sleepH: round(secs / 3600, 2), score, rhr });
+      else if (score != null) out.push({ d, sleepH: null, score, rhr });
     });
     return out;
   }
@@ -225,12 +213,11 @@
     const entries = {};
     const errors = [];
     const raw = {};
-    const counts = { sleep: 0, hrv: 0, weight: 0, rhr: 0 };
+    const counts = { sleep: 0, weight: 0, rhr: 0 };
     const put = (d, f, v) => {
       if (!d || v == null) return;
       (entries[d] = entries[d] || {})[f] = v;
     };
-    const sleepHrv = {};
     const sleepRhr = {};
     const step = async (label, fn) => {
       try {
@@ -250,38 +237,10 @@
           put(x.d, 'sleepH', x.sleepH);
           put(x.d, 'score', x.score);
           counts.sleep++;
-          if (x.hrv != null) sleepHrv[x.d] = x.hrv;
           if (x.rhr != null) sleepRhr[x.d] = x.rhr;
         });
       }
     });
-    await step('HRV', async () => {
-      for (const [a, b] of windows(start, end, 28)) {
-        say('HRV ' + PL.core.fmtD(a) + '–' + PL.core.fmtD(b));
-        const j = await get('/hrv-service/hrv/daily/' + a + '/' + b, null, token);
-        raw.hrv = j;
-        parseHrv(j).forEach((x) => {
-          put(x.d, 'hrv', x.hrv);
-          counts.hrv++;
-        });
-      }
-    });
-    if (!counts.hrv) {
-      // zadnji pokusaj: HRV po danima (zadnja 3 dana)
-      for (let i = 0; i < 3; i++) {
-        const d = PL.core.addDays(end, -i);
-        try {
-          const j = await get('/hrv-service/hrv/' + d, null, token);
-          (raw.hrvDay = raw.hrvDay || {})[d] = typeof j === 'string' ? j.slice(0, 120) : JSON.stringify(j).slice(0, 300);
-          parseHrv(j && j.hrvSummary ? [j.hrvSummary] : [j]).forEach((x) => {
-            put(x.d || d, 'hrv', x.hrv);
-            counts.hrv++;
-          });
-        } catch (e) {
-          (raw.hrvDay = raw.hrvDay || {})[d] = e.message;
-        }
-      }
-    }
     await step('Puls u mirovanju', async () => {
       for (const [a, b] of windows(start, end, 28)) {
         say('Dnevni sažetak ' + PL.core.fmtD(a) + '–' + PL.core.fmtD(b));
@@ -312,12 +271,6 @@
       }
     });
     // dopune iz podataka o spavanju, samo za dane koje drugi izvori nisu pokrili
-    Object.keys(sleepHrv).forEach((d) => {
-      if (!(entries[d] && entries[d].hrv != null)) {
-        put(d, 'hrv', sleepHrv[d]);
-        counts.hrv++;
-      }
-    });
     Object.keys(sleepRhr).forEach((d) => {
       if (!(entries[d] && entries[d].rhr != null)) {
         put(d, 'rhr', sleepRhr[d]);
@@ -327,5 +280,5 @@
     return { entries, errors, raw, counts, start, end };
   }
 
-  PL.garmin = { sync, getToken, GarminError, parseSleep, parseHrv, parseWeight, parseDaily, base, setBase, DEFAULT_BASE };
+  PL.garmin = { sync, getToken, GarminError, parseSleep, parseWeight, parseDaily, base, setBase, DEFAULT_BASE };
 })();
