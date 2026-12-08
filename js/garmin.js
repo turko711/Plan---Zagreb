@@ -15,6 +15,14 @@
     }
   }
 
+  function setBase(url) {
+    try {
+      url = (url || '').trim().replace(/\/+$/, '');
+      if (!url) localStorage.removeItem('pl27-garmin-base');
+      else localStorage.setItem('pl27-garmin-base', url);
+    } catch (e) {}
+  }
+
   class GarminError extends Error {
     constructor(kind, msg, extra) {
       super(msg);
@@ -245,5 +253,5 @@
     return { entries, errors, raw, counts, start, end };
   }
 
-  PL.garmin = { sync, getToken, GarminError, parseSleep, parseHrv, parseWeight, parseDaily, base };
+  PL.garmin = { sync, getToken, GarminError, parseSleep, parseHrv, parseWeight, parseDaily, base, setBase, DEFAULT_BASE };
 })();

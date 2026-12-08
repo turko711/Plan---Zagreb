@@ -121,7 +121,7 @@
     return { cls: 'err', txt: 'Sinkronizacija nije uspjela (' + fmtAt(l.at) + '): ' + (l.err || 'nepoznata greška') };
   }
   function errText(e) {
-    if (e && e.kind === 'network') return 'Preglednik nije uspio doći do Garmina. Ako si online, najvjerojatnije Garmin ne dopušta pozive iz web-stranica (CORS) pa automatski uvoz ovdje ne može raditi. Ručni unos radi bez ograničenja.';
+    if (e && e.kind === 'network') return 'Preglednik nije uspio doći do Garmina. Ako si online, najvjerojatnije Garmin ne dopušta pozive iz web-stranica (CORS) pa automatski uvoz ovdje ne može raditi. Možeš probati posrednika (Ne radi? Posrednik) ili unositi ručno.';
     if (e && e.kind === 'auth') return 'Garmin je odbio ključ. Provjeri je li ispravno zalijepljen i nije li istekao ili obrisan.';
     if (e && e.kind === 'http' && e.status === 404) return 'Garmin je pri dohvatu tokena vratio 404. Usluga možda još nije dostupna za tvoj račun ili regiju.';
     return (e && e.message) || 'nepoznata greška';
@@ -161,6 +161,13 @@
         '</select><button type="button" class="btn primary" data-act="gsync"' + (busy ? ' disabled' : '') + '>Sinkroniziraj</button>' +
         '<button type="button" class="btn danger" data-act="gdel">Ukloni ključ</button></div>';
     }
+    const cur = PL.garmin.base();
+    const custom = cur !== PL.garmin.DEFAULT_BASE ? cur : '';
+    h +=
+      '<details' + (custom ? ' open' : '') + '><summary>Ne radi? Posrednik (napredno)</summary>' +
+      '<p class="small">Ako preglednik blokira Garmin, pozivi mogu ići preko tvog besplatnog Cloudflare Workera. Upute su u datoteci garmin-proxy/README.md u repozitoriju. Ostavi prazno za izravnu vezu.</p>' +
+      '<label class="field"><span>Adresa posrednika</span><input type="text" id="gProxy" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://moj-garmin.ime.workers.dev" value="' + esc(custom) + '"></label>' +
+      '<div class="row"><button type="button" class="btn" data-act="gproxy">Spremi adresu</button></div></details>';
     const m = lastMsg(g.last);
     h += '<p class="msg ' + m.cls + '" id="gMsg" role="status">' + esc(m.txt) + '</p>' + how;
     if (g.last && g.last.diag) h += '<details><summary>Dijagnostika</summary><pre class="diag">' + esc(g.last.diag) + '</pre></details>';
@@ -269,6 +276,13 @@
       C.save();
       $('#gCard').innerHTML = garminHtml();
       runSync(30, false);
+    } else if (act === 'gproxy') {
+      const v = ($('#gProxy').value || '').trim();
+      if (v && !/^https:\/\/[^\s/]+(\/\S*)?$/.test(v)) return U.toast('Adresa mora počinjati s https://');
+      PL.garmin.setBase(v);
+      $('#gCard').innerHTML = garminHtml();
+      U.toast(v ? 'Posrednik spremljen' : 'Izravna veza');
+      if (C.state.garmin.key) runSync(C.state.ui.gdays || 14, false);
     } else if (act === 'gsync') {
       const days = +($('#gDays').value || 14);
       C.state.ui.gdays = days;
