@@ -107,6 +107,34 @@
     }
     return undefined;
   }
+  // prvi broj u rasponu cije ime kljuca odgovara obrascu (BFS)
+  function findNum(obj, re, lo, hi) {
+    const q = [obj];
+    let n = 0;
+    while (q.length && n++ < 800) {
+      const o = q.shift();
+      if (!o || typeof o !== 'object') continue;
+      for (const [k, v] of Object.entries(o)) {
+        if (v && typeof v === 'object') q.push(v);
+        else if (re.test(k) && v !== '' && v != null && !isNaN(+v) && +v >= lo && +v <= hi) return +v;
+      }
+    }
+    return null;
+  }
+  // za dijagnostiku: putanje i vrijednosti kljuceva koji odgovaraju obrascu
+  function flatKeys(obj, re, max) {
+    const out = {};
+    const walk = (o, path, depth) => {
+      if (!o || typeof o !== 'object' || depth > 5 || Object.keys(out).length >= max) return;
+      for (const [k, v] of Object.entries(o)) {
+        const p = path ? path + '.' + k : k;
+        if (v && typeof v === 'object') walk(v, p, depth + 1);
+        else if (re.test(k)) out[p] = v;
+      }
+    };
+    walk(obj, '', 0);
+    return out;
+  }
   const num = (v) => (v == null || v === '' || typeof v === 'object' || isNaN(+v) ? null : +v);
   const dateOf = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
   function rows(j, ...keys) {
@@ -164,6 +192,7 @@
       const d = dateOf(deepGet(it, 'calendarDate'));
       let v = num(deepGet(it, 'restingHeartRate'));
       if (v == null) v = num(deepGet(it, 'restingHeartRateInBeatsPerMinute'));
+      if (v == null) v = findNum(it, /rest.*(heart|hr|bpm)|(heart|hr).*rest/i, 25, 150);
       if (d && v != null && v > 25 && v < 150) out.push({ d, rhr: Math.round(v) });
     });
     return out;
@@ -228,11 +257,34 @@
         });
       }
     });
+    if (!counts.hrv) {
+      // zadnji pokusaj: HRV po danima (zadnja 3 dana)
+      for (let i = 0; i < 3; i++) {
+        const d = PL.core.addDays(end, -i);
+        try {
+          const j = await get('/hrv-service/hrv/' + d, null, token);
+          (raw.hrvDay = raw.hrvDay || {})[d] = typeof j === 'string' ? j.slice(0, 120) : JSON.stringify(j).slice(0, 300);
+          parseHrv(j && j.hrvSummary ? [j.hrvSummary] : [j]).forEach((x) => {
+            put(x.d || d, 'hrv', x.hrv);
+            counts.hrv++;
+          });
+        } catch (e) {
+          (raw.hrvDay = raw.hrvDay || {})[d] = e.message;
+        }
+      }
+    }
     await step('Puls u mirovanju', async () => {
       for (const [a, b] of windows(start, end, 28)) {
         say('Dnevni sažetak ' + PL.core.fmtD(a) + '–' + PL.core.fmtD(b));
         const j = await get('/usersummary-service/v2/dailysummaries', { startDate: a, endDate: b }, token);
         raw.daily = j;
+        if (!raw.dailyKeys) {
+          const first = rows(j, 'dailySummaries', 'summaries')[0];
+          if (first) {
+            raw.dailyKeys = flatKeys(first, /heart|rest|hrv|bpm/i, 20);
+            raw.dailyTop = Object.keys(first).join(',');
+          }
+        }
         parseDaily(j).forEach((x) => {
           put(x.d, 'rhr', x.rhr);
           counts.rhr++;

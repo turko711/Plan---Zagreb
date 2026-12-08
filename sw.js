@@ -1,6 +1,6 @@
 /* Service worker: aplikacija radi bez interneta, a kad je mreža dostupna uvijek uzima svježe datoteke.
    Garmin i ostale tuđe adrese se ne diraju. */
-const VERSION = '3.0.1';
+const VERSION = '3.0.2';
 const CACHE = 'plan-zagreb-v3-' + VERSION;
 const FONT_CACHE = 'plan-zagreb-fonts-v1';
 const CORE = [

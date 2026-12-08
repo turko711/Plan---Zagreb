@@ -131,13 +131,16 @@
     if (r) {
       o.raspon = r.start + ' do ' + r.end;
       o.broj = r.counts;
-      Object.keys(r.raw || {}).forEach((k) => (o['odgovor_' + k] = JSON.stringify(r.raw[k]).slice(0, 350)));
+      Object.keys(r.raw || {}).forEach((k) => {
+        const v = r.raw[k];
+        o['odgovor_' + k] = k === 'daily' ? JSON.stringify(v).slice(0, 120) : k === 'dailyKeys' || k === 'hrvDay' ? v : k === 'dailyTop' ? String(v).slice(0, 700) : JSON.stringify(v).slice(0, 350);
+      });
     }
     if (e) {
       o.greska = { vrsta: e.kind, status: e.status, poruka: e.message, tijelo: e.body };
       o.adresa = PL.garmin.base();
     }
-    return JSON.stringify(o, null, 1).slice(0, 2400);
+    return JSON.stringify(o, null, 1).slice(0, 4000);
   }
 
   function garminHtml() {
